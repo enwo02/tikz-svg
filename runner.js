@@ -117,7 +117,13 @@ window.addEventListener('message', async event => {
     `if(this.svgDepth&&B===127&&lA[i][B]===168){
       const offset=(e-o.width)*this.font.scaleFactor/1048576*this.pointsPerDviUnit;
       r+='<tspan data-tex-umlaut="'+offset+'"></tspan>';
-    }else r+=\`&#\${lA[i][B]};\``
+    }else{
+      // BaKoMa stores the two Computer Modern hook fragments in slots
+      // 44 and 45. The Unicode hooked arrows are full fallback glyphs.
+      const glyph=lA[i][B];
+      const isHook=(B===44&&glyph===0x21a9)||(B===45&&glyph===0x21aa);
+      r+=\`&#\${this.svgDepth&&isHook?B:glyph};\`;
+    }`
   );
   engine.onerror = fail;
   document.head.append(engine);
